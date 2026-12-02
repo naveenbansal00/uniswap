@@ -2,7 +2,7 @@
 
 First open-source release of UniSwap, a Java campus marketplace.
 
-**[Try the live demo](https://uniswap-campus-demo.onrender.com/)** with `demo@thapar.edu` and `UniSwap-Demo-2026!`. The account has read-only Student access to fictional data.
+**[Open UniSwap](https://uniswap-campus.onrender.com/)** with `demo@thapar.edu` and `UniSwap-Demo-2026!`. The account has read-only Student access to fictional data.
 
 - Responsive marketplace with combined filters, listing photos, saved items, and a request cart.
 - College-email OTP, role-based moderation, recorded trades, seller reviews, and dispute reporting.

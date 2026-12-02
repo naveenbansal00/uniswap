@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: uniswap-campus-demo
+    name: uniswap-campus
     runtime: docker
     plan: free
     healthCheckPath: /

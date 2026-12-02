@@ -6,7 +6,7 @@ UniSwap helps Thapar students find and exchange second-hand books, electronics, 
 
 ## Try the demo
 
-**[Open the live UniSwap demo](https://uniswap-campus-demo.onrender.com/)** · [Sign in](https://uniswap-campus-demo.onrender.com/login)
+**[Open UniSwap](https://uniswap-campus.onrender.com/)** · [Sign in](https://uniswap-campus.onrender.com/login)
 
 | Demo login | Value |
 | --- | --- |
