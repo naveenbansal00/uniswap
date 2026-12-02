@@ -14,6 +14,6 @@ To provision the owner in a normal installation, first register and verify the a
 
 ## Public portfolio demo
 
-Deploy the root Dockerfile with the checked-in Render Blueprint. The demo uses its own in-memory H2 database, with fictional University marketplace records and a non-admin Student. Use only the public demo password in the `UNISWAP_DEMO_PASSWORD` deployment variable. No real enrollment records, credentials, SMTP settings, or persistent volumes belong in the preview. New registrations and write operations are available in a normal installation. Demo cold starts may take longer on free hosting.
+Deploy the root Dockerfile with the checked-in Render Blueprint. The demo uses its own in-memory H2 database, with fictional University marketplace records and a non-admin Student. Use only the public demo password in the `UNISWAP_DEMO_PASSWORD` deployment variable. No real enrollment records, credentials, SMTP settings, or persistent volumes belong in the preview. New registrations and write operations are available in a normal installation. Render’s free service sleeps after inactivity. The first page can take a few minutes to load while the application starts.
 
 Website and HTTPS authentication still need to be checked after deployment. A configured test SMTP connection does not confirm inbox delivery.

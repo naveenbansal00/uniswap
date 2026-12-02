@@ -14,6 +14,6 @@ services:
       - key: SERVER_SERVLET_SESSION_COOKIE_SECURE
         value: "true"
       - key: JAVA_TOOL_OPTIONS
-        value: -Xmx192m -XX:MaxMetaspaceSize=128m -XX:ActiveProcessorCount=2
+        value: -Xmx192m -XX:MaxMetaspaceSize=128m -XX:ActiveProcessorCount=2 -XX:TieredStopAtLevel=1
       - key: UNISWAP_DEMO_PASSWORD
         sync: false
