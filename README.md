@@ -22,7 +22,7 @@ mvn -B package
 UNISWAP_DEMO_PASSWORD='UniSwap-Demo-2026!' java -jar target/uniswap-1.0.0.jar --spring.profiles.active=demo
 ```
 
-Open [localhost:8080](http://localhost:8080/).
+Open [localhost:8083](http://localhost:8083/).
 
 ## Screenshots
 
@@ -63,7 +63,7 @@ mvn -B verify
 java -jar target/uniswap-1.0.0.jar --server.address=127.0.0.1 --spring.h2.console.enabled=false
 ```
 
-Open [localhost:8080](http://localhost:8080/). The default H2 database resets on restart. To keep local data, export a file-based `SPRING_DATASOURCE_URL` from [.env.example](.env.example). For MySQL, SMTP and Super Admin setup, see the [operations guide](docs/OPERATIONS.md).
+Open [localhost:8083](http://localhost:8083/). The default H2 database resets on restart. To keep local data, export a file-based `SPRING_DATASOURCE_URL` from [.env.example](.env.example). For MySQL, SMTP and Super Admin setup, see the [operations guide](docs/OPERATIONS.md).
 
 ```bash
 mvn -B verify
