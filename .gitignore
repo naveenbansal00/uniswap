@@ -1,0 +1,17 @@
+/target/
+/.local/
+/work/
+/.idea/
+/.vscode/
+.DS_Store
+*.iml
+*.log
+*.jar
+*.mv.db
+*.trace.db
+*.pem
+*.key
+*.p12
+.env
+.env.*
+!.env.example

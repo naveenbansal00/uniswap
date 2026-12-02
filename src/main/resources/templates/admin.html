@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin · UniSwap</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/shell :: header}"></header>
+<main id="main-content" class="admin-view">
+  <p class="eyebrow" th:text="${owner ? 'Super Admin' : 'Marketplace moderator'}"></p>
+  <h1>Admin dashboard</h1>
+  <nav class="category-nav admin-nav" aria-label="Dashboard sections">
+    <a href="#listings">Listings</a><a href="#accounts">Accounts</a><a href="#categories">Categories</a>
+    <th:block th:if="${owner}"><a href="#transactions">Requests &amp; trades</a><a href="#reports">Reports</a><a href="#platform">Marketplace settings</a></th:block>
+  </nav>
+  <p class="notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <dl class="metrics"><div class="metric" th:each="metric:${metrics}"><dt th:text="${metric.key}"></dt><dd th:text="${metric.value}"></dd></div></dl>
+  <div class="admin-grid" th:if="${owner}">
+    <section class="panel">
+      <h2>Request status</h2>
+      <div th:each="metric:${requestCounts}">
+        <label><span th:text="${#strings.capitalize(#strings.toLowerCase(metric.key))} + ' · ' + ${metric.value}"></span>
+          <meter th:value="${metric.value}" min="0" th:max="${requestMaximum}"></meter></label>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>Recent activity</h2>
+      <p th:if="${activity.isEmpty()}">No activity yet.</p>
+      <div class="activity" th:each="event:${activity}"><strong th:text="${event.label}"></strong><p th:text="${event.subject} + ' · ' + ${#temporals.format(event.time, 'dd MMM yyyy HH:mm', 'Asia/Kolkata')}"></p></div>
+    </section>
+  </div>
+  <section id="listings">
+    <h2>Listings</h2><p th:if="${items.isEmpty()}" class="empty">No listings yet.</p>
+    <div class="row" th:each="item:${items}">
+      <div><a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.title}"></a><p th:text="${item.seller.name} + ' · ' + ${item.category.name} + ' · ₹' + ${item.price}"></p></div>
+      <span class="pill" th:text="${item.status.label}"></span>
+      <form th:if="${item.status.name() == 'AVAILABLE'}" th:action="@{/admin/items/{id}/remove(id=${item.id})}" method="post"><button class="danger">Remove listing</button></form>
+      <form class="actions" th:if="${owner and item.status.name() == 'PENDING'}" th:action="@{/admin/manage/items/{id}/review(id=${item.id})}" method="post">
+        <button name="approve" value="true">Approve</button><button class="danger" name="approve" value="false">Reject</button>
+      </form>
+      <details th:if="${owner and (item.status.name() == 'AVAILABLE' or item.status.name() == 'PENDING')}">
+        <summary>Edit listing</summary>
+        <form class="panel" th:action="@{/admin/manage/items/{id}/edit(id=${item.id})}" method="post">
+          <label>Title<input name="title" required maxlength="150" th:value="${item.title}"></label>
+          <label>Category<select name="categoryId" required><option th:each="c:${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${item.category.id == c.id}"></option></select></label>
+          <label>Condition<select name="condition" required><option th:each="c:${conditions}" th:value="${c}" th:text="${c.label}" th:selected="${item.condition == c}"></option></select></label>
+          <label>Price (₹)<input name="price" required type="number" min="0.01" step="0.01" th:value="${item.price}"></label>
+          <label>Description<textarea name="description" required maxlength="2000" th:text="${item.description}"></textarea></label><button>Save listing</button>
+        </form>
+      </details>
+    </div>
+  </section>
+  <section id="accounts">
+    <h2>Accounts</h2><p>Suspending an account blocks sign-in and hides their listings until the account is restored.</p>
+    <p class="empty" th:if="${users.isEmpty()}">No registered accounts yet.</p>
+    <div class="row" th:each="u:${users}">
+      <div><strong th:text="${u.name}"></strong><p th:text="${u.email} + ' · ' + ${u.role}"></p></div>
+      <span class="pill" th:text="${u.enabled ? 'Enabled' : 'Suspended'}"></span>
+      <span class="pill" th:if="${owner and listingCounts.containsKey(u.id)}">Seller</span>
+      <form th:if="${u.role.name() == 'STUDENT' or (owner and u.role.name() == 'ADMIN')}" th:action="@{/admin/users/{id}/status(id=${u.id})}" method="post"><input type="hidden" name="enabled" th:value="${!u.enabled}"><button class="secondary" th:text="${u.enabled ? 'Suspend account' : 'Restore account'}"></button></form>
+      <details th:if="${owner}"><summary>Account details</summary><p th:text="${listingCounts.getOrDefault(u.id, 0L)} + ' listings · ' + ${tradeCounts.getOrDefault(u.id, 0L)} + ' completed trades'"></p>
+        <p th:text="'Department · ' + ${#strings.defaultString(u.department, '—')}"></p>
+        <p th:text="'Hostel · ' + ${#strings.defaultString(u.hostel, '—')}"></p>
+        <p th:text="'Phone · ' + ${#strings.defaultString(u.phone, '—')}"></p>
+        <form th:if="${u.role.name() != 'SUPER_ADMIN'}" class="filters" th:action="@{/admin/manage/users/{id}/role(id=${u.id})}" method="post">
+          <label>Role<select name="role"><option value="STUDENT" th:selected="${u.role.name() == 'STUDENT'}">Student</option><option value="ADMIN" th:selected="${u.role.name() == 'ADMIN'}">Moderator</option></select></label><button>Update role</button>
+        </form>
+      </details>
+    </div>
+  </section>
+  <section id="categories">
+    <h2>Categories</h2>
+    <form class="filters" th:action="@{/admin/categories}" method="post"><label>New category<input name="name" required maxlength="60"></label><button>Add category</button></form>
+    <div class="row" th:each="c:${categories}">
+      <div><strong th:text="${c.name}"></strong></div>
+      <form th:action="@{/admin/categories/{id}/delete(id=${c.id})}" method="post"><button class="danger">Delete unused category</button></form>
+      <details th:if="${owner}"><summary>Rename category</summary><form class="filters" th:action="@{/admin/manage/categories/{id}/rename(id=${c.id})}" method="post"><label>Category name<input name="name" required maxlength="60" th:value="${c.name}"></label><button>Save name</button></form></details>
+    </div>
+  </section>
+  <section id="transactions" th:if="${owner}">
+    <h2>Requests &amp; trades</h2><p>Students arrange payment and handover offline.</p>
+    <div class="admin-grid">
+      <div><h3>Purchase requests</h3><p class="empty" th:if="${operations.requests().isEmpty()}">No purchase requests.</p>
+        <div class="row" th:each="r:${operations.requests()}"><div><strong th:text="${r.item.title}"></strong><p th:text="${r.buyer.name} + ' → ' + ${r.item.seller.name}"></p></div><span class="pill" th:text="${r.status}"></span></div>
+      </div>
+      <div><h3>Completed trades</h3><p class="empty" th:if="${operations.trades().isEmpty()}">No completed trades.</p>
+        <div class="row" th:each="t:${operations.trades()}" th:id="'trade-' + ${t.id}"><div><strong th:text="${t.item.title}"></strong><p th:text="${t.buyer.name} + ' → ' + ${t.seller.name}"></p><p th:text="${#temporals.format(t.completedAt, 'dd MMM yyyy HH:mm', 'Asia/Kolkata')}"></p></div><span class="pill" th:text="'₹' + ${t.finalPrice}"></span></div>
+      </div>
+    </div>
+  </section>
+  <section id="reports" th:if="${owner}">
+    <h2>Reports &amp; disputes</h2><p class="empty" th:if="${operations.reports().isEmpty()}">No reports filed.</p>
+    <article class="panel" th:each="r:${operations.reports()}">
+      <h3><a th:if="${r.target.name() == 'LISTING'}" th:href="@{/items/{id}(id=${r.targetId})}" th:text="'Listing #' + ${r.targetId}"></a><a th:if="${r.target.name() == 'TRADE'}" th:href="'#trade-' + ${r.targetId}" th:text="'Trade #' + ${r.targetId}"></a></h3>
+      <p th:text="'Reported by ' + ${r.reporter.name}"></p><p class="description" th:text="${r.reason}"></p>
+      <form th:if="${r.resolvedAt == null}" th:action="@{/admin/manage/reports/{id}/resolve(id=${r.id})}" method="post"><label>Resolution<textarea name="resolution" maxlength="500" required></textarea></label><button>Resolve report</button></form>
+      <p th:if="${r.resolvedAt != null}" th:text="'Resolved · ' + ${r.resolution}"></p>
+    </article>
+  </section>
+  <section id="platform" th:if="${owner}">
+    <h2>Marketplace settings</h2>
+    <form class="panel" th:action="@{/admin/manage/platform}" method="post">
+      <label>Homepage headline<input name="headline" maxlength="110" th:value="${settings.headline}" placeholder="Use the default headline"></label>
+      <label>Homepage description<textarea name="description" maxlength="300" th:text="${settings.description}" placeholder="Use the default description"></textarea></label>
+      <label>Announcement banner<input name="announcement" maxlength="240" th:value="${settings.announcement}" placeholder="Leave blank to hide the banner"></label>
+      <label class="actions"><input type="checkbox" name="requireApproval" value="true" th:checked="${settings.requireListingApproval}"> Require approval for new listings</label>
+      <button>Save marketplace settings</button>
+    </form>
+  </section>
+</main>
+<footer th:replace="~{fragments/shell :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Listing · UniSwap</title><link rel="stylesheet" th:href="@{/css/style.css}"><script th:src="@{/js/marketplace.js}" defer></script><script th:src="@{/js/cart.js}" defer></script></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/shell :: header}"></header>
+<main id="main-content" class="detail-view">
+  <a th:href="@{/items#marketplace}">← All listings</a>
+  <p class="notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <div class="detail-layout">
+    <div class="detail-media">
+      <span class="photo-placeholder" aria-hidden="true">⇄</span>
+      <th:block th:if="${hasPhoto}">
+        <img th:src="@{/photos/{id}(id=${item.id})}" th:alt="${item.title}" data-photo>
+        <a class="button secondary" th:href="@{/photos/{id}(id=${item.id})}" data-full-photo>View full image</a>
+      </th:block>
+    </div>
+    <div>
+      <article class="panel">
+        <p class="eyebrow" th:text="${item.category.name} + ' · ' + ${item.condition.label}"></p>
+        <h1 th:text="${item.title}"></h1>
+        <div class="actions"><strong class="price" th:text="'₹' + ${item.price}"></strong><span class="pill" th:text="${item.status.label}"></span>
+          <button type="button" class="save-button" hidden aria-pressed="false" th:attr="data-save-item=${item.id},data-item-title=${item.title}">♡</button></div>
+        <p class="description" th:text="${item.description}"></p>
+        <p><strong th:text="${item.seller.name}"></strong> · <span th:text="${sellerRating}"></span> <span th:text="'(' + ${#lists.size(sellerReviews)} + ' reviews)'"></span></p>
+      </article>
+      <form class="panel" th:if="${item.status.name() == 'AVAILABLE' and (viewerId == null or viewerId != item.seller.id)}" th:action="@{/items/{id}/request(id=${item.id})}" method="post">
+        <h2>Request this item</h2><p>Arrange payment and pickup with the seller after they accept.</p>
+        <label>Message to seller<textarea name="message" maxlength="255" placeholder="When would you like to meet?"></textarea></label><div class="actions"><button>Send purchase request</button><button type="button" class="secondary" hidden th:attr="data-cart-item=${item.id},data-item-title=${item.title}">Add to cart</button></div><p data-cart-status role="status"></p>
+      </form>
+      <form class="panel" th:if="${viewerId != null and viewerId == item.seller.id and (item.status.name() == 'AVAILABLE' or item.status.name() == 'PENDING')}" th:action="@{/items/{id}/photo(id=${item.id})}" method="post" enctype="multipart/form-data">
+        <h2>Listing photo</h2><p>Upload or replace one JPEG or PNG up to 3 MB.</p>
+        <label>Photo<input type="file" name="photo" accept="image/png,image/jpeg" required data-photo-input="upload-preview"></label>
+        <img id="upload-preview" class="upload-preview" alt="Selected photo preview" hidden><button>Save photo</button>
+      </form>
+      <form class="panel" th:if="${viewerId != null and viewerId != item.seller.id and item.status.name() == 'AVAILABLE'}" th:action="@{/items/{id}/report(id=${item.id})}" method="post">
+        <details><summary>Report this listing</summary><label>Reason<textarea name="reason" required maxlength="500"></textarea></label><button class="secondary">Submit report</button></details>
+      </form>
+    </div>
+  </div>
+</main>
+<footer th:replace="~{fragments/shell :: footer}"></footer>
+</body>
+</html>

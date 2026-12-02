@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cart · UniSwap</title><link rel="stylesheet" th:href="@{/css/style.css}"><script th:src="@{/js/cart.js}" defer></script></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/shell :: header}"></header>
+<main id="main-content">
+  <p class="eyebrow">Marketplace</p>
+  <h1>Your cart</h1>
+  <p>Review these listings and send a purchase request to each seller. Pay and arrange pickup directly with the sellers.</p>
+  <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+  <p data-cart-status role="status"></p>
+  <div data-cart-list th:data-item-base="@{/items/}"></div>
+  <form th:action="@{/checkout}" method="get" data-checkout hidden><button>Review requests</button></form>
+  <noscript><p>Enable JavaScript to use your cart. You can also request an item from its listing page.</p></noscript>
+</main>
+<footer th:replace="~{fragments/shell :: footer}"></footer>
+</body>
+</html>

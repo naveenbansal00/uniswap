@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<th:block th:fragment="card">
+  <a class="card-link" th:href="@{/items/{id}(id=${item.id})}">
+    <div class="card-media">
+      <span class="photo-placeholder" aria-hidden="true">⇄</span>
+      <img th:if="${photoIds.contains(item.id)}" th:src="@{/photos/{id}(id=${item.id})}" th:alt="${item.title}" loading="lazy" decoding="async" data-photo>
+      <span class="condition-tag" th:text="${item.condition.label}"></span>
+    </div>
+    <div class="card-body"><small th:text="${item.category.name}"></small><h3 th:text="${item.title}"></h3>
+      <p th:text="${item.description}"></p><strong th:text="'₹' + ${item.price}"></strong></div>
+  </a>
+  <button type="button" class="save-button" hidden aria-pressed="false" th:attr="data-save-item=${item.id},data-item-title=${item.title}">♡</button>
+</th:block>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Saved listings · UniSwap</title><link rel="stylesheet" th:href="@{/css/style.css}"><script th:src="@{/js/marketplace.js}" defer></script></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/shell :: header}"></header>
+<main id="main-content">
+  <p class="eyebrow">Marketplace</p><h1>Saved listings</h1><p>Listings you save are stored in this browser.</p>
+  <div class="grid" data-saved-list th:data-item-base="@{/items/}"></div>
+  <noscript><p>Enable JavaScript in your browser to view your saved listings.</p></noscript>
+</main>
+<footer th:replace="~{fragments/shell :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>UniSwap · The Thapar campus marketplace</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}"><script th:src="@{/js/marketplace.js}" defer></script>
+</head>
+<body class="marketplace">
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/shell :: header}"></header>
+<main id="main-content">
+  <aside class="announcement" th:if="${platform.announcement != ''}" th:text="${platform.announcement}"></aside>
+  <section class="hero" aria-label="UniSwap marketplace introduction">
+    <div class="hero-copy">
+      <p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> The Thapar campus marketplace</p>
+      <h1 id="hero-title" th:if="${platform.headline == ''}">Good finds.<br><em>Better together.</em></h1>
+      <h1 id="hero-title-custom" th:unless="${platform.headline == ''}" th:text="${platform.headline}"></h1>
+      <p th:text="${platform.description == '' ? 'Buy and sell textbooks, tech, and campus essentials with fellow Thapar students.' : platform.description}"></p>
+      <div class="actions"><a class="button" href="#marketplace">Explore listings <span aria-hidden="true">↗</span></a><a class="button secondary" th:href="@{/items/new}">List an item</a></div>
+    </div>
+    <div class="hero-art">
+      <img th:src="@{/images/campus-hero.jpg}" alt="" width="1100" height="733" fetchpriority="high">
+      <span class="hero-stamp">Pass it on <span aria-hidden="true">⇄</span></span>
+    </div>
+  </section>
+  <section id="marketplace" class="market-section" aria-labelledby="listings-title">
+    <div class="section-head"><div><p class="eyebrow">Shop secondhand</p><h2 id="listings-title">Explore the marketplace</h2></div><span class="pill" role="status" data-listing-count th:text="${#lists.size(items)} + (${#lists.size(items) == 1} ? ' listing' : ' listings')"></span></div>
+    <div data-marketplace-content>
+      <nav class="category-nav" aria-label="Listing categories">
+        <a th:href="@{/items#marketplace}" data-marketplace-filter="all" th:attr="aria-current=${selectedCategory == null ? 'true' : null}">All items</a>
+        <a th:each="c:${categories}" th:href="@{/items(category=${c.id},q=${q},minPrice=${minPrice},maxPrice=${maxPrice},condition=${selectedCondition})} + '#marketplace'" th:text="${c.name}" th:attr="aria-current=${c.id == selectedCategory ? 'true' : null},data-marketplace-filter='category-' + ${c.id}"></a>
+      </nav>
+      <p class="notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+      <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+      <form class="filters" th:action="@{/items} + '#marketplace'" method="get" aria-label="Filter listings">
+        <label class="search-field">Search listings<input name="q" data-filter-focus="q" th:value="${q}" placeholder="Textbooks, headphones, a desk lamp…"></label>
+        <label>Category<select name="category" data-filter-focus="category"><option value="">All categories</option><option th:each="c:${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == selectedCategory}"></option></select></label>
+        <label>Min price (₹)<input name="minPrice" data-filter-focus="minPrice" type="number" min="0" step="0.01" th:value="${minPrice}"></label>
+        <label>Max price (₹)<input name="maxPrice" data-filter-focus="maxPrice" type="number" min="0" step="0.01" th:value="${maxPrice}"></label>
+        <label>Condition<select name="condition" data-filter-focus="condition"><option value="">Any condition</option><option th:each="c:${conditions}" th:value="${c}" th:text="${c.label}" th:selected="${c == selectedCondition}"></option></select></label>
+        <button type="submit" data-filter-focus="search">Search</button><a data-marketplace-filter="reset" th:href="@{/items#marketplace}">Reset</a>
+      </form>
+      <div class="grid" th:unless="${#lists.isEmpty(items)}">
+        <article class="card" th:each="item:${items}" th:insert="~{fragments/listing :: card}"></article>
+      </div>
+      <div class="empty" th:if="${#lists.isEmpty(items)}">
+        <span class="empty-symbol" aria-hidden="true">⌕</span><h3>No listings found</h3>
+        <p>Try a different search or list an item for another student to find.</p>
+        <a class="button secondary" th:href="@{/items/new}">Create a listing</a>
+      </div>
+    </div>
+  </section>
+  <section id="how-it-works" class="how-section">
+    <div><p class="eyebrow">How it works</p><h2>From your shelf<br>to someone else’s.</h2></div>
+    <ol><li><strong>Find something you need</strong><p>Browse by category, price, or condition.</p></li>
+      <li><strong>Send a purchase request</strong><p>Include a message so the seller can coordinate with you.</p></li>
+      <li><strong>Meet on campus</strong><p>Arrange pickup and payment offline, then leave a seller review.</p></li></ol>
+  </section>
+</main>
+<footer th:replace="~{fragments/shell :: footer}"></footer>
+</body>
+</html>

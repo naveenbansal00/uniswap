@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Review purchase requests · UniSwap</title><link rel="stylesheet" th:href="@{/css/style.css}"></head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header th:replace="~{fragments/shell :: header}"></header>
+<main id="main-content" class="narrow">
+  <a th:href="@{/cart}">← Back to cart</a>
+  <section class="panel checkout-panel">
+    <h1>Review purchase requests</h1>
+    <p>Arrange pickup and payment with each seller once they accept.</p>
+    <p class="error" role="alert" th:if="${error}" th:text="${error}"></p>
+    <p class="notice" role="status" th:if="${unavailable != null and unavailable > 0}" th:text="${unavailable} + ' cart item(s) currently cannot be requested.'"></p>
+    <form th:if="${!eligible.isEmpty()}" th:action="@{/checkout}" method="post">
+      <div class="row" th:each="item:${eligible}">
+        <div><a th:href="@{/items/{id}(id=${item.id})}" th:text="${item.title}"></a><p th:text="${item.seller.name} + ' · ' + ${item.condition.label}"></p></div>
+        <strong th:text="'₹' + ${item.price}"></strong>
+        <input type="hidden" name="item" th:value="${item.id}">
+      </div>
+      <button>Send purchase requests</button>
+    </form>
+    <p class="empty" th:if="${eligible.isEmpty()}">There are no available listings to request from this cart.</p>
+  </section>
+</main>
+<footer th:replace="~{fragments/shell :: footer}"></footer>
+</body>
+</html>

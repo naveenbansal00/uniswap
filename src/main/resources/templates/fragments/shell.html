@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<header class="site-header" th:fragment="header">
+  <p class="notice" th:if="${demoMode}" role="status">Read-only demo with fictional listings. Browse and sign in to explore.</p>
+  <div class="header-inner">
+    <a class="brand" th:href="@{/}" aria-label="UniSwap home"><span class="brand-icon" aria-hidden="true">⇄</span>UniSwap<span class="brand-dot">.</span></a>
+    <nav aria-label="Main navigation">
+      <a th:href="@{/items#marketplace}">Explore</a>
+      <a th:href="@{/saved}">Saved</a>
+      <a th:href="@{/cart}">Cart</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/my-listings}">My listings</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/requests}">Requests</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/history}">History</a>
+      <a sec:authorize="isAuthenticated()" th:href="@{/profile}">Profile</a>
+      <a sec:authorize="hasAnyRole('ADMIN','SUPER_ADMIN')" th:href="@{/admin}">Admin</a>
+    </nav>
+    <div class="header-actions">
+      <a sec:authorize="isAnonymous()" th:href="@{/login}">Sign in</a>
+      <form sec:authorize="isAuthenticated()" th:action="@{/logout}" method="post"><button class="link" type="submit">Sign out</button></form>
+      <a class="button" th:href="@{/items/new}">Sell an item <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+</header>
+<footer class="site-footer" th:fragment="footer">
+  <div class="footer-inner">
+    <div><a class="brand" th:href="@{/}" aria-label="UniSwap home"><span class="brand-icon" aria-hidden="true">⇄</span>UniSwap<span class="brand-dot">.</span></a><p>A student marketplace for Thapar.</p></div>
+    <nav aria-label="Footer navigation">
+      <a th:href="@{/items#marketplace}">Marketplace</a>
+      <a th:href="@{/my-listings}">My listings</a>
+      <a th:href="@{/profile}">Profile</a>
+      <a th:href="@{/#how-it-works}">How it works</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
