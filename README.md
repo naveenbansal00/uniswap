@@ -6,7 +6,16 @@ UniSwap helps Thapar students find and exchange second-hand books, electronics, 
 
 ## Try the demo
 
-**Public HTTPS demo — pending deployment.** To run the isolated demo locally, use the command below. Enter `demo@thapar.edu` and `UniSwap-Demo-2026!` on the sign-in page. The account is a read-only Student with sample listings and trade history. Each demo restart rebuilds the fictional dataset.
+**[Open the live UniSwap demo](https://uniswap-campus-demo.onrender.com/)** · [Sign in](https://uniswap-campus-demo.onrender.com/login)
+
+| Demo login | Value |
+| --- | --- |
+| Email | `demo@thapar.edu` |
+| Password | `UniSwap-Demo-2026!` |
+
+The read-only Student account can browse sample listings and trade history. Each restart rebuilds the fictional dataset. Render’s free service sleeps after inactivity, so the first page can take a few minutes to load.
+
+Run the same demo locally with Maven and Java.
 
 ```bash
 mvn -B package
